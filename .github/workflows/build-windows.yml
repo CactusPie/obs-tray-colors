@@ -1,0 +1,30 @@
+name: Build OBS Tray Colors
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-2022
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Configure
+        run: >
+          cmake --preset windows-x64
+          -DENABLE_FRONTEND_API=ON
+          -DENABLE_QT=ON
+
+      - name: Compile
+        run: >
+          cmake --build --preset windows-x64
+          --config Release
+
+      - name: Upload DLL
+        uses: actions/upload-artifact@v4
+        with:
+          name: obs-tray-colors-windows-x64
+          path: '**/Release/*.dll'
+          if-no-files-found: error
