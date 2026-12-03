@@ -1,59 +1,119 @@
-# OBS Plugin Template
+# OBS Tray Colors
 
-## Introduction
+A lightweight OBS Studio plugin that changes the system tray icon indicator color depending on whether Recording, Replay Buffer, or both are active.
 
-The plugin template is meant to be used as a starting point for OBS Studio plugin development. It includes:
+No additional tray icons, background applications, or WebSocket connections required.
 
-* Boilerplate plugin source code
-* A CMake project file
-* GitHub Actions workflows and repository actions
+## Features
 
-## Supported Build Environments
+- 🔴 **Red** — Recording is active.
+- 🔵 **Blue** — Replay Buffer is active.
+- 🟣 **Purple** — Recording and Replay Buffer are active.
+- ⚪ **Default OBS icon** — Neither is active.
 
-| Platform  | Tool   |
-|-----------|--------|
-| Windows   | Visual Studio 17 2022 |
-| macOS     | XCode 16.0 |
-| Windows, macOS  | CMake 3.30.5 |
-| Ubuntu 24.04 | CMake 3.28.3 |
-| Ubuntu 24.04 | `ninja-build` |
-| Ubuntu 24.04 | `pkg-config`
-| Ubuntu 24.04 | `build-essential` |
+The plugin is designed to:
 
-## Quick Start
+- Modify the existing OBS system tray icon.
+- Automatically detect recording and replay buffer states.
+- Update the icon within 250 milliseconds.
+- Preserve the original OBS tray menu and functionality.
+- Work while OBS is minimized.
+- Preserve native streaming and paused-recording indicators.
+- Require no additional runtime applications.
 
-An absolute bare-bones [Quick Start Guide](https://github.com/obsproject/obs-plugintemplate/wiki/Quick-Start-Guide) is available in the wiki.
+## Requirements
 
-## Documentation
+- Windows 10 or Windows 11 (64-bit).
+- OBS Studio with Qt 6.
+- OBS system tray icon enabled.
 
-All documentation can be found in the [Plugin Template Wiki](https://github.com/obsproject/obs-plugintemplate/wiki).
+## Installation
 
-Suggested reading to get up and running:
+1. Download the latest compiled DLL from the Releases page
+   or GitHub Actions artifacts.
+2. Close OBS Studio completely.
+3. Copy `obs-tray-colors.dll` into:
 
-* [Getting started](https://github.com/obsproject/obs-plugintemplate/wiki/Getting-Started)
-* [Build system requirements](https://github.com/obsproject/obs-plugintemplate/wiki/Build-System-Requirements)
-* [Build system options](https://github.com/obsproject/obs-plugintemplate/wiki/CMake-Build-System-Options)
+   ```
+   C:\Program Files\obs-studio\obs-plugins\64bit\
+   ```
 
-## GitHub Actions & CI
+4. Start OBS Studio.
+5. Enable the system tray icon under Settings → General
+   if it is not already enabled.
 
-Default GitHub Actions workflows are available for the following repository actions:
+The plugin works automatically and requires no configuration.
 
-* `push`: Run for commits or tags pushed to `master` or `main` branches.
-* `pr-pull`: Run when a Pull Request has been pushed or synchronized.
-* `dispatch`: Run when triggered by the workflow dispatch in GitHub's user interface.
-* `build-project`: Builds the actual project and is triggered by other workflows.
-* `check-format`: Checks CMake and plugin source code formatting and is triggered by other workflows.
+## Building with GitHub Actions
 
-The workflows make use of GitHub repository actions (contained in `.github/actions`) and build scripts (contained in `.github/scripts`) which are not needed for local development, but might need to be adjusted if additional/different steps are required to build the plugin.
+The plugin can be compiled using GitHub Actions without
+installing any development dependencies locally.
 
-### Retrieving build artifacts
+1. Fork this repository.
+2. Open the Actions tab.
+3. Enable workflows if prompted.
+4. Select the **Build OBS Tray Colors** workflow.
+5. Click **Run workflow**.
+6. Download the compiled artifact after a successful build.
 
-Successful builds on GitHub Actions will produce build artifacts that can be downloaded for testing. These artifacts are commonly simple archives and will not contain package installers or installation programs.
+The build environment automatically prepares the required
+OBS and Qt development dependencies.
 
-### Building a Release
+## Building locally
 
-To create a release, an appropriately named tag needs to be pushed to the `main`/`master` branch using semantic versioning (e.g., `12.3.4`, `23.4.5-beta2`). A draft release will be created on the associated repository with generated installer packages or installation programs attached as release artifacts.
+### Build dependencies
 
-## Signing and Notarizing on macOS
+- Visual Studio 2022 with C++ development tools.
+- CMake.
+- Git.
+- OBS Studio development libraries.
+- Qt 6 development libraries.
 
-Basic concepts of codesigning and notarization on macOS are explained in the correspodning [Wiki article](https://github.com/obsproject/obs-plugintemplate/wiki/Codesigning-On-macOS) which has a specific section for the [GitHub Actions setup](https://github.com/obsproject/obs-plugintemplate/wiki/Codesigning-On-macOS#setting-up-code-signing-for-github-actions).
+### Configure
+
+```powershell
+cmake --preset windows-x64 -DENABLE_FRONTEND_API=ON -DENABLE_QT=ON
+```
+
+### Build
+
+```powershell
+cmake --build --preset windows-x64 --config Release
+```
+
+## How it works
+
+The plugin uses the OBS frontend API to monitor recording
+and replay buffer states.
+
+It accesses the existing Qt system tray icon and applies
+a colored status indicator based on the current OBS activity.
+
+The original icon is restored when neither recording nor
+Replay Buffer is active.
+
+## Compatibility
+
+This plugin is currently experimental and intended for
+64-bit Windows installations of OBS Studio.
+
+Compatibility with individual OBS versions is not yet verified.
+The plugin depends on OBS and Qt frontend functionality,
+which may change between releases.
+
+## Uninstallation
+
+1. Close OBS Studio.
+2. Delete `obs-tray-colors.dll` from the OBS plugins directory.
+3. Restart OBS Studio.
+
+No additional configuration files need to be removed.
+
+## Acknowledgements
+
+- [OBS Studio](https://github.com/obsproject/obs-studio)
+- [OBS Plugin Template](https://github.com/obsproject/obs-plugintemplate)
+- [Qt](https://www.qt.io/)
+
+This is an unofficial third-party plugin and is not affiliated
+with or endorsed by the OBS Project.
